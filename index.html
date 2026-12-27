@@ -132,12 +132,16 @@ input.stt{width:52px;font-size:14px}
 #menuBtn.sy-off::after{background:#ef4444}
 #syhelp{white-space:pre-wrap;font-size:13px;line-height:1.5;background:var(--bg);border-radius:10px;padding:10px;-webkit-user-select:text;user-select:text}
 #sys{font-size:14px}
+.tab{position:relative;overflow:visible}
+.tab .tn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .bg{position:absolute;top:-7px;right:-3px;min-width:18px;padding:1px 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;line-height:1.3}
+.tab.z{opacity:.5}
 </style>
 </head>
 <body>
 <header id="top">
   <div class="r1"><div id="tabs"></div><button class="ib" id="undoBtn" aria-label="Hoàn tác" disabled>↶</button><button class="ib" id="redoBtn" aria-label="Làm lại" disabled>↷</button><button class="ib" id="menuBtn" aria-label="Menu">⋯</button></div>
-  <div class="r2" id="r2n"><button class="chip" id="dupT">Trùng</button><button class="chip" id="noI">Chưa ảnh</button><span id="cf" style="display:flex;gap:8px;margin-left:4px"></span><div class="cnt" id="cnt"></div></div>
+  <div class="r2" id="r2n"><button class="chip" id="dupT">Trùng</button><span id="cf" style="display:flex;gap:8px;margin-left:4px"></span><div class="cnt" id="cnt"></div></div>
   <div class="r2" id="r2s" hidden><span class="lb" id="sct" style="flex:1">Đã chọn 0</span><button class="chip" id="sAll">Chọn hết</button><button class="chip" id="sNone">Bỏ chọn</button><button class="chip on" id="sDone">Xong</button></div>
 </header>
 <div class="wrap" id="tb"></div>
@@ -150,15 +154,12 @@ input.stt{width:52px;font-size:14px}
   </div>
 </div>
 <input type="file" id="imp" accept="image/*" multiple hidden>
-<input type="file" id="rimp" accept="image/*" hidden>
 <div id="toast"></div>
 <div id="mn"><div class="pkb">
   <div class="grid">
-    <button class="g" id="scanAll">🎥 Quét liên tục</button>
-    <button class="g" id="impBtn">🖼 Nhập ảnh</button>
+    <button class="g" id="impBtn">🖼 Đọc VIN từ ảnh</button>
     <button class="g" id="add">＋ Thêm dòng</button>
     <button class="g" id="csv">📄 Xuất CSV</button>
-    <button class="g" id="saveAll">💾 Lưu ảnh</button>
     <button class="g" id="kb">⌨ Bàn phím</button>
     <button class="g" id="dupX">🧹 Xóa mã trùng</button>
     <button class="g" id="syBtn">👥 Nhóm &amp; đồng bộ</button>
@@ -166,18 +167,17 @@ input.stt{width:52px;font-size:14px}
     <button class="g" id="selBtn">☑ Chọn nhiều dòng</button>
     <button class="g" id="pasteBtn">📥 Dán từ Excel</button>
     <button class="g" id="renum">🔢 Đánh lại STT</button>
+    <button class="g" id="purge" hidden>🧹 Xóa ảnh cũ trên máy</button>
     <button class="g" id="clr">🗑 Xóa hết sheet này</button>
   </div>
-  <div class="lb">Nền cam: ảnh có VIN không có trong danh sách · Ô VIN viền cam nét đứt: đọc bằng OCR, nên kiểm tra · Mỗi mã trùng một màu · Chạm ○ để chọn dòng, giữ và kéo ○ để chọn nhiều dòng · bản 19</div>
+  <div class="lb">Nền cam: ảnh có VIN không có trong danh sách · Ô VIN viền cam nét đứt: đọc bằng OCR, nên kiểm tra · Mỗi mã trùng một màu · Chạm ○ để chọn dòng, giữ và kéo ○ để chọn nhiều dòng · bản 20</div>
   <button class="g" id="mnx">Đóng</button>
 </div></div>
-<div id="pk"><div class="pkb"><div id="pkt"></div><button id="pkc">📷 Chụp ảnh</button><button id="pkl">🖼 Chọn từ Thư viện</button><button class="g" id="pkx">Hủy</button></div></div>
 <div id="sy"><div class="pkb">
   <div style="font-weight:600;font-size:17px">👥 Nhóm &amp; đồng bộ</div>
   <div id="sys">Chưa bật đồng bộ</div>
   <label class="lb">Địa chỉ Firebase Database<input class="fi" id="syu" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://tên-dự-án-default-rtdb.asia-southeast1.firebasedatabase.app"></label>
   <label class="lb">Mã phòng (dùng như mật khẩu của nhóm)<div class="rowf"><input class="fi" id="syr" autocapitalize="off" autocomplete="off" placeholder="ít nhất 12 ký tự"><button class="g" id="syg">🎲 Tạo</button></div></label>
-  <label class="lb"><input type="checkbox" id="syp" checked> Gửi cả ảnh lên phòng (tốn dung lượng Firebase)</label>
   <div class="grid"><button id="syo">Bật đồng bộ</button><button class="g" id="syi">🔗 Link mời</button></div>
   <button class="g" id="syh">❓ Hướng dẫn cài đặt (làm 1 lần)</button>
   <div id="syhelp" hidden></div>
@@ -193,13 +193,12 @@ input.stt{width:52px;font-size:14px}
   <div class="grid"><button class="g" id="pdp">📥 Dán từ bộ nhớ tạm</button><button id="pdo">Thêm vào sheet</button></div>
   <button class="g" id="pdx">Hủy</button>
 </div></div>
-<div id="vw"><img id="vi" alt=""><div class="vb"><div id="vcap"></div><button id="vok" style="display:none">✓ Đúng</button><button id="vch">🔄 Đổi ảnh</button><button id="vdel">🗑 Xóa ảnh</button><button id="vs">💾 Lưu ảnh</button><button id="vc">Đóng</button></div></div>
 
 <div id="ov">
   <video id="v" playsinline muted></video>
   <div class="fr"></div>
-  <div id="mseg" hidden><button id="mAdd">📷 Thêm ảnh</button><button id="mFind">🔍 Tìm</button></div>
-  <div id="st"><div id="msg">Đang mở camera…</div><div id="dbg" style="display:none;font-size:11px;color:#9ca3af;margin-top:4px"></div><div class="cr"><div class="sd"><img id="lt" alt=""></div><button id="snap" aria-label="Chụp"></button><div class="sd"><button id="close">Đóng</button></div></div><button id="pick" style="display:none">📷 Camera máy</button> <button id="dump" style="display:none">🐞 Lưu khung hình</button><input type="file" id="ph" accept="image/*" capture="environment" hidden></div>
+  <div id="mseg" hidden><button id="mAdd">➕ Thêm</button><button id="mFind">🔍 Tìm</button></div>
+  <div id="st"><div id="msg">Đang mở camera…</div><div id="dbg" style="display:none;font-size:11px;color:#9ca3af;margin-top:4px"></div><div class="cr"><div class="sd"></div><button id="snap" aria-label="Chụp"></button><div class="sd"><button id="close">Đóng</button></div></div></div>
 </div>
 <canvas id="cv" hidden></canvas>
 
@@ -210,12 +209,12 @@ let sheet=0;try{sheet=Math.min(2,Math.max(0,parseInt(localStorage.getItem('qr_sh
 let names=['Sheet 1','Sheet 2','Sheet 3'];
 try{const n=JSON.parse(localStorage.getItem('qr_names')||'null');if(Array.isArray(n)&&n.length===3)names=n.map((x,i)=>String(x||'Sheet '+(i+1)))}catch(e){}
 let rows=[];
-const loadRows=()=>{try{rows=JSON.parse(localStorage.getItem(KEYS[sheet])||'[]')}catch(e){rows=[]}if(!Array.isArray(rows))rows=[]};
+const loadRows=()=>{try{rows=JSON.parse(localStorage.getItem(KEYS[sheet])||'[]')}catch(e){rows=[]}if(!Array.isArray(rows))rows=[];rows.forEach(r=>{if(r)delete r.img})};
 loadRows();
 const $=id=>document.getElementById(id);
 const saveLocal=()=>{try{localStorage.setItem(KEYS[sheet],JSON.stringify(rows))}catch(e){}};
 const save=()=>{ensureIds(rows);fixOrder(rows);saveLocal();scheduleSync(false)};
-const isBlank=r=>r&&!r.qr&&!r.img&&!r.fail;
+const isBlank=r=>r&&!r.qr&&!r.fail;
 // TÌM-NHIỀU-MÃ-START
 const tokenize=q=>[...new Set(String(q||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean))];
 const hitTok=(r,t)=>String(r.stt).toUpperCase()===t||(t.length>=3&&String(r.qr||'').toUpperCase().includes(t));
@@ -227,10 +226,13 @@ let query='',onlyDup=false,onlyNoImg=false,focusIdx=null;
 let selMode=false;const selSet=new Set(),colorFilter=new Set(),elOf=new WeakMap();let curDi=null;
 const MARKS=[['#fde047','Vàng'],['#86efac','Xanh'],['#f87171','Đỏ']];
 const MARKN=MARKS.concat([['#fdba74','Cam'],['#f9a8d4','Hồng'],['#93c5fd','Xanh dương']]);
+const MAX_ROWS=300;
+const nbCount=()=>rows.filter(r=>!isBlank(r)).length;
+const fullMsg=()=>'Sheet đã đủ '+MAX_ROWS+' dòng. Hãy chuyển sang sheet khác.';
 let kbOn=false;try{kbOn=localStorage.getItem('qr_kb')==='1'}catch(e){}
 let scanMode='add';try{scanMode=localStorage.getItem('qr_scanmode')==='find'?'find':'add'}catch(e){}
 let batchSnap=false;const undoStack=[],redoStack=[];
-const filtering=()=>tokenize(query).length>0||onlyDup||onlyNoImg||colorFilter.size>0;
+const filtering=()=>tokenize(query).length>0||onlyDup||colorFilter.size>0;
 
 const kq=r=>String(r.qr||'').toUpperCase().replace(/\s+/g,'');
 // ===== ĐỒNG BỘ NHÓM: Firebase Realtime Database (REST + SSE), không cần thêm thư viện =====
@@ -238,16 +240,14 @@ const SYK='qr_sync_v1',LSK='qr_ls_v1',UPK='qr_up_v1',LNK='qr_lastnames_v1';
 let sy={on:false,url:'',room:'',photos:true};
 try{const c=JSON.parse(localStorage.getItem(SYK)||'null');if(c&&c.url&&c.room)sy=Object.assign(sy,c)}catch(e){}
 let LS=[{},{},{}];try{const a=JSON.parse(localStorage.getItem(LSK)||'null');if(Array.isArray(a)&&a.length===3)LS=a}catch(e){}
-let UP=new Set();try{UP=new Set(JSON.parse(localStorage.getItem(UPK)||'[]'))}catch(e){}
 let lastNames='';try{lastNames=localStorage.getItem(LNK)||''}catch(e){}
 let syState='off',syPend=0,es=null,syTimer=0,syBusy=false,syAgain=false,syAll=false,flushT=0,snapPending=false,pendingUI=false;
 const REM=[{},{},{}],touched=[new Set(),new Set(),new Set()];
 const saveSy=()=>{try{localStorage.setItem(SYK,JSON.stringify(sy))}catch(e){}};
 const saveLS=()=>{try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){}};
-const saveUP=()=>{try{localStorage.setItem(UPK,JSON.stringify([...UP].slice(-20000)))}catch(e){}};
 function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
 const newId=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
-function rowPack(r){const o={stt:String(r.stt==null?'':r.stt),qr:r.qr||'',o:r.o};if(r.mark)o.mark=r.mark;if(r.extra)o.extra=1;if(r.ocr)o.ocr=1;if(r.fail)o.fail=1;if(r.img)o.img=r.img;return o}
+function rowPack(r){const o={stt:String(r.stt==null?'':r.stt),qr:r.qr||'',o:r.o};if(r.mark)o.mark=r.mark;if(r.extra)o.extra=1;if(r.ocr)o.ocr=1;if(r.fail)o.fail=1;return o}
 const rowHash=r=>hashStr(JSON.stringify(rowPack(r)));
 function ensureIds(arr){let ch=false;arr.forEach(r=>{if(r&&!r.id){r.id=newId();ch=true}});return ch}
 function fixOrder(arr){
@@ -301,9 +301,9 @@ async function syPush(){
       for(const r of arr){
         if(!r||isBlank(r))continue;
         seen.add(r.id);const h=rowHash(r);
-        if(LS[k][r.id]!==h){r.t=Date.now();const p=rowPack(r);p.t=r.t;const key='d/s'+k+'/'+r.id;ups[key]=p;meta[key]=[k,r.id,h,r.img||'']}
+        if(LS[k][r.id]!==h){r.t=Date.now();const p=rowPack(r);p.t=r.t;const key='d/s'+k+'/'+r.id;ups[key]=p;meta[key]=[k,r.id,h]}
       }
-      for(const id of Object.keys(LS[k])){if(!seen.has(id)){const key='d/s'+k+'/'+id;ups[key]=null;meta[key]=[k,id,null,'']}}
+      for(const id of Object.keys(LS[k])){if(!seen.has(id)){const key='d/s'+k+'/'+id;ups[key]=null;meta[key]=[k,id,null]}}
     }
     const nm=JSON.stringify(names);
     if(nm!==lastNames)ups['d/names']=names;
@@ -311,21 +311,18 @@ async function syPush(){
     syPend=keys.length;
     if(!keys.length){if(syState==='sending'||syState==='offline')setSyState('ok');return}
     setSyState('sending');
-    const imgs=[];
     for(let i=0;i<keys.length;i+=200){
       const chunk={},part=keys.slice(i,i+200);
       part.forEach(key=>{chunk[key]=ups[key]});
       await syFetch('',{init:{method:'PATCH',body:JSON.stringify(chunk)}});
       part.forEach(key=>{
         if(key==='d/names'){lastNames=nm;try{localStorage.setItem(LNK,nm)}catch(e){}return}
-        const [k,id,h,img]=meta[key];
+        const [k,id,h]=meta[key];
         if(h===null)delete LS[k][id];else LS[k][id]=h;
-        if(img)imgs.push(img);
       });
       saveLS();
     }
     syPend=0;setSyState('ok');
-    imgs.forEach(queuePhoto);
   }catch(e){
     setSyState('offline');
     clearTimeout(syTimer);syTimer=setTimeout(syPush,6000);
@@ -335,44 +332,6 @@ async function syPush(){
   }
 }
 
-// ---- ảnh: gửi bản thu nhỏ lên phòng, tải về khi cần xem ----
-const photoQ=[];let photoBusy=0;
-function queuePhoto(id){if(!sy.on||!sy.photos||!id||UP.has(id)||photoQ.includes(id))return;photoQ.push(id);pumpPhotos()}
-function photoScan(){if(!sy.on||!sy.photos)return;for(let k=0;k<3;k++)(k===sheet?rows:readSheet(k)).forEach(r=>{if(r&&r.img)queuePhoto(r.img)})}
-function pumpPhotos(){while(photoBusy<2&&photoQ.length){const id=photoQ.shift();photoBusy++;uploadPhoto(id).finally(()=>{photoBusy--;pumpPhotos()})}}
-const blobToUrl=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});
-async function shrink(blob){
-  try{return await shrinkImg(blob)}catch(e){if(blob.size<1500000)return await blobToUrl(blob);throw e}
-}
-async function shrinkImg(blob){
-  const bmp=await createImageBitmap(blob);
-  const k=Math.min(1,900/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  const url=c.toDataURL('image/jpeg',0.7);c.width=c.height=0;if(bmp.close)bmp.close();return url;
-}
-async function uploadPhoto(id){
-  try{
-    const blob=await idb('readonly',s=>s.get(id));
-    if(!blob){UP.add(id);return}
-    const small=await shrink(blob);
-    if(TH[id])await syFetch('th/'+id,{init:{method:'PUT',body:JSON.stringify(TH[id])}});
-    await syFetch('ph/'+id,{init:{method:'PUT',body:JSON.stringify(small)}});
-    UP.add(id);saveUP();
-  }catch(e){}
-}
-const remoteBusy={};
-function remotePhoto(kind,id){
-  const key=kind+id;if(remoteBusy[key])return remoteBusy[key];
-  remoteBusy[key]=(async()=>{try{return await syFetch(kind+'/'+id)}catch(e){return null}finally{setTimeout(()=>{delete remoteBusy[key]},3000)}})();
-  return remoteBusy[key];
-}
-const lim={q:[],n:0};
-function limited(fn){return new Promise(res=>{lim.q.push(()=>fn().then(res,()=>res(null)));pumpLim()})}
-function pumpLim(){while(lim.n<4&&lim.q.length){const f=lim.q.shift();lim.n++;f().finally(()=>{lim.n--;pumpLim()})}}
-async function fetchThumb(id,el){const d=await limited(()=>remotePhoto('th',id));if(typeof d==='string'){TH[id]=d;saveTH();el.src=d}}
-const ioThumb=window.IntersectionObserver?new IntersectionObserver(es2=>{es2.forEach(e=>{if(e.isIntersecting){ioThumb.unobserve(e.target);fetchThumb(e.target._rid,e.target)}})},{rootMargin:'400px'}):null;
-
 // ---- nhận thay đổi của người khác ----
 function syClose(){if(es){es.close();es=null}}
 function syConnect(){
@@ -381,7 +340,7 @@ function syConnect(){
   es=new EventSource(syUrl('d'));
   const h=t=>e=>{try{const m=JSON.parse(e.data);if(m)remoteApply(m.path||'/',m.data,t)}catch(err){}};
   es.addEventListener('put',h('put'));es.addEventListener('patch',h('patch'));
-  es.onopen=()=>{setSyState('ok');photoScan()};
+  es.onopen=()=>setSyState('ok');
   es.onerror=()=>{setSyState(es&&es.readyState===2?'error':'offline')};
   es.addEventListener('cancel',()=>setSyState('error'));
   es.addEventListener('auth_revoked',()=>setSyState('error'));
@@ -425,10 +384,10 @@ function remoteApply(path,data,type){
 }
 function fromRemote(id,m){
   const r={id,stt:String(m.stt==null?'':m.stt),qr:m.qr||'',o:typeof m.o==='number'?m.o:0};
-  if(m.mark)r.mark=m.mark;if(m.extra)r.extra=true;if(m.ocr)r.ocr=true;if(m.fail)r.fail=true;if(m.img)r.img=m.img;if(m.t)r.t=m.t;
+  if(m.mark)r.mark=m.mark;if(m.extra)r.extra=true;if(m.ocr)r.ocr=true;if(m.fail)r.fail=true;if(m.t)r.t=m.t;
   return r;
 }
-const FIELDS=['stt','qr','mark','extra','ocr','fail','img','o'];
+const FIELDS=['stt','qr','mark','extra','ocr','fail','o'];
 const typingNow=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('.qin,input.stt,textarea'))};
 function remoteFlush(){
   let ui=null;
@@ -492,7 +451,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sy.on&&(!
 const SY_RULES='{\n  "rules": {\n    "rooms": {\n      "$room": {\n        ".read": "$room.length >= 12",\n        ".write": "$room.length >= 12"\n      }\n    }\n  }\n}';
 const SY_HELP='Người tạo nhóm làm một lần:\n\n1. Vào console.firebase.google.com, đăng nhập Google, bấm "Add project", đặt tên, tắt Google Analytics, bấm Create.\n2. Menu trái: Build → Realtime Database → Create Database → chọn Singapore → chọn "Start in locked mode" → Enable.\n3. Mở tab Rules, xóa nội dung cũ, dán đoạn quy tắc bên dưới, bấm Publish.\n4. Mở tab Data, chép địa chỉ ở đầu trang (dạng https://…firebasedatabase.app) và dán vào ô "Địa chỉ Firebase Database".\n5. Bấm 🎲 Tạo để có mã phòng, rồi bấm "Bật đồng bộ".\n6. Bấm "🔗 Link mời" và gửi cho cả nhóm. Mỗi người mở link rồi bấm "Bật đồng bộ".\n\nLưu ý: ai có link hoặc mã phòng đều xem và sửa được dữ liệu của nhóm. Hãy coi mã phòng như mật khẩu.\n\nQuy tắc (Rules) cần dán:\n'+SY_RULES;
 function openSy(){
-  $('syu').value=sy.url||$('syu').value;$('syr').value=sy.room||$('syr').value;$('syp').checked=sy.photos!==false;
+  $('syu').value=sy.url||$('syu').value;$('syr').value=sy.room||$('syr').value;
   syUI();$('sy').classList.add('on');
 }
 function syCfg(){
@@ -524,7 +483,7 @@ $('syi').onclick=()=>{
 $('syo').onclick=async()=>{
   if(sy.on){syStop();return}
   const c=syCfg();if(c.err){toast(c.err,5000);return}
-  const prev=sy;sy={on:false,url:c.u,room:c.r,photos:$('syp').checked};
+  const prev=sy;sy={on:false,url:c.u,room:c.r};
   $('sys').textContent='Đang kiểm tra kết nối…';
   let top=null;
   try{top=await syFetch('d',{q:'?shallow=true'})}
@@ -576,7 +535,6 @@ function visibleIdx(di){
   const toks=tokenize(query),out=[];
   rows.forEach((r,i)=>{
     if(onlyDup&&!di.isDup(r))return;
-    if(onlyNoImg&&(r.img||!r.qr))return;
     if(colorFilter.size&&!colorFilter.has(r.mark))return;
     if(toks.length&&!toks.some(t=>hitTok(r,t)))return;
     out.push(i);
@@ -610,11 +568,12 @@ function makeRow(r,i){
     if(v!==(r.qr||'')){S('Sửa VIN');r.qr=v;r.extra=false;r.ocr=false;if(v)r.fail=false}
     const idx=rows.indexOf(r);
     if(filtering()){
-      if(v&&idx===rows.length-1){S('Thêm dòng');rows.push({stt:nextStt(),qr:''});if(adv)focusIdx=rows.length-1}
+      if(v&&idx===rows.length-1){if(nbCount()<MAX_ROWS){S('Thêm dòng');rows.push({stt:nextStt(),qr:''});if(adv)focusIdx=rows.length-1}else toast(fullMsg())}
       else if(adv&&v&&idx>=0&&idx<rows.length-1)focusIdx=idx+1;
       save();render();return;
     }
-    if(v&&idx===rows.length-1){
+    if(v&&idx===rows.length-1&&nbCount()>=MAX_ROWS){toast(fullMsg())}
+    else if(v&&idx===rows.length-1){
       S('Thêm dòng');
       const nr={stt:nextStt(),qr:''};rows.push(nr);
       const el=makeRow(nr,rows.length-1);$('tb').appendChild(el);
@@ -630,15 +589,12 @@ function makeRow(r,i){
   qi.onpaste=e=>{
     const t=(e.clipboardData||window.clipboardData).getData('text');
     const list=parsePaste(t);
-    if(list.length>=2){e.preventDefault();addParsed(list,true,rows.indexOf(r));toast('Đã dán '+list.length+' dòng.',7000,true)}
+    if(list.length>=2){e.preventDefault();const n=addParsed(list,true,rows.indexOf(r));if(n&&n===list.length)toast('Đã dán '+n+' dòng.',7000,true)}
   };
-  const pb=document.createElement('button');pb.className='pb';
-  if(r.img){const im=document.createElement('img');im.alt='';thumbFor(r.img,im);pb.appendChild(im);pb.onclick=()=>openViewer(r)}
-  else{pb.textContent='📷';pb.onclick=()=>{const k=rows.indexOf(r);if(k>=0)openPicker(k)}}
   const mo=document.createElement('button');mo.className='mo';mo.textContent='⋯';mo.setAttribute('aria-label','Tùy chọn dòng');
   mo.onclick=()=>rowMenu(r);
   d._qi=qi;d._inp=inp;d._lead=lead;
-  d.append(lead,inp,qi,pb,mo);
+  d.append(lead,inp,qi,mo);
   return d;
 }
 function styleRow(d,r,di){
@@ -671,30 +627,35 @@ function refreshInfo(di){
     const c=$('cnt');c.textContent='';
     const add=t=>c.appendChild(document.createTextNode(t));
     const dot=(bg,hollow,label)=>{const e=document.createElement('span');e.className='cd'+(hollow?' h':'');if(bg)e.style.background=bg;e.title=label;c.appendChild(e)};
-    const b=document.createElement('b');b.textContent=(vis.length<rows.length?vis.length+'/':'')+nb.length;c.appendChild(b);
+    const b=document.createElement('b');b.textContent=(vis.length<rows.length?vis.length+' / ':'')+nb.length;if(nb.length>=MAX_ROWS)b.style.color='var(--dg)';c.appendChild(b);const lm=document.createElement('span');lm.textContent='/'+MAX_ROWS;lm.style.cssText='font-size:12px;margin-left:1px;color:var(--mu)';c.appendChild(lm);
     [MARKS[2],MARKS[0],MARKS[1]].forEach(m=>{dot(m[0],false,m[1]);add(String(cc[m[0]]))});
     dot('',true,'Chưa tô màu');add(String(none));
     if(other){dot('#a78bfa',false,'Màu khác');add(String(other))}
-    const ex=[];if(wp)ex.push('ảnh '+wi+'/'+wp);if(di.nd)ex.push('trùng '+di.nd);if(ne)ex.push('lạ '+ne);if(noc)ex.push('OCR '+noc);if(sy.on)ex.push(syShort());
+    const ex=[];if(nb.length>MAX_ROWS)ex.push('vượt giới hạn, không thêm được');if(di.nd)ex.push('trùng '+di.nd);if(noc)ex.push('OCR '+noc);if(sy.on)ex.push(syShort());
     if(ex.length)add('   ·  '+ex.join(' · '));
   }
   const qs=$('qs'),parts=[];let red=false;
+  const sr=toks.length?[0,1,2].map(k=>k===sheet?rows:readSheet(k)):null;
+  const sc=sr?sr.map(arr=>arr.filter(r=>r&&!isBlank(r)&&toks.some(t=>hitTok(r,t))).length):null;
+  const anyHit=t=>sr.some(arr=>arr.some(r=>r&&hitTok(r,t)));
   if(!selMode&&filtering())parts.push('Thao tác áp dụng cho '+vis.length+' dòng đang hiện');
   if(toks.length>1){
-    const miss=toks.filter(t=>!rows.some(r=>hitTok(r,t)));
-    parts.push('Tìm '+toks.length+' mã: thấy '+(toks.length-miss.length)+(miss.length?' · KHÔNG thấy: '+miss.join(', '):' · đủ hết'));red=miss.length>0;
-  }else if(toks.length===1&&!vis.length){parts.push('Không thấy "'+toks[0]+'"');red=true}
+    const miss=toks.filter(t=>!anyHit(t));
+    parts.push('Tìm '+toks.length+' mã: thấy '+(toks.length-miss.length)+(miss.length?' · KHÔNG thấy: '+miss.join(', '):' · đủ hết')+' ('+names.map((n,k)=>n+': '+sc[k]).join(' · ')+')');red=miss.length>0;
+  }else if(toks.length===1){
+    if(!sc[0]&&!sc[1]&&!sc[2]){parts.push('Không thấy "'+toks[0]+'" ở cả 3 sheet');red=true}
+    else if(!sc[sheet]){parts.push('Không thấy ở '+names[sheet]+'. Có ở: '+names.filter((n,k)=>sc[k]).join(', ')+' (chạm tên sheet để xem)');red=true}
+  }
   if(parts.length){qs.textContent=parts.join(' — ');qs.style.color=red?'var(--dg)':'var(--mu)';qs.hidden=false}else qs.hidden=true;
   $('mkrow').hidden=!(toks.length>0||onlyDup||colorFilter.size>0||selMode);
   $('r2n').hidden=selMode;$('r2s').hidden=!selMode;
   $('sct').textContent='Đã chọn '+selSet.size+' dòng';
   $('dupT').classList.toggle('on',onlyDup);
-  $('noI').classList.toggle('on',onlyNoImg);
   [...$('cf').children].forEach((b,k)=>b.classList.toggle('on',colorFilter.has(MARKS[k][0])));
   $('kb').textContent='⌨ Bàn phím: '+(kbOn?'BẬT':'TẮT');
   const l=rows[rows.length-1];$('nx').textContent=scanMode==='find'?'🔍':(isBlank(l)?l.stt:nextStt());updateUndoUI();
   const tabs=$('tabs');tabs.innerHTML='';
-  names.forEach((n,k)=>{const b=document.createElement('button');b.className='tab'+(k===sheet?' on':'');b.textContent=n;b.onclick=()=>switchSheet(k);tabs.appendChild(b)});
+  names.forEach((n,k)=>{const b=document.createElement('button');b.className='tab'+(k===sheet?' on':'')+(sc&&!sc[k]?' z':'');const t=document.createElement('span');t.className='tn';t.textContent=n;b.appendChild(t);if(sc&&sc[k]){const g=document.createElement('span');g.className='bg';g.textContent=sc[k];b.appendChild(g)}b.onclick=()=>switchSheet(k);tabs.appendChild(b)});
 }
 function render(){
   if(!rows.length)rows.push({stt:'1',qr:''});
@@ -714,50 +675,17 @@ function render(){
   save();
 }
 
-const dbp=new Promise(res=>{try{const q=indexedDB.open('qrphotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
-async function idb(m,fn){const d=await dbp;if(!d)return null;return new Promise(r=>{try{const t=d.transaction('p',m),q=fn(t.objectStore('p'));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>r(null)}catch(e){r(null)}})}
-const THK='qr_th_v1';
-let TH={};try{TH=JSON.parse(localStorage.getItem(THK)||'{}')}catch(e){TH={}}
-let thT;const saveTH=()=>{clearTimeout(thT);thT=setTimeout(()=>{try{localStorage.setItem(THK,JSON.stringify(TH))}catch(e){}},400)};
-function dropPhoto(id){/* giữ ảnh lại để còn hoàn tác; ảnh không dòng nào dùng sẽ được dọn khi mở app */}
-async function sweepPhotos(){
-  try{
-    const used=new Set();
-    for(let k=0;k<3;k++){const a=JSON.parse(localStorage.getItem(KEYS[k])||'[]');if(!Array.isArray(a))return;a.forEach(r=>{if(r&&r.img)used.add(r.img)})}
-    rows.forEach(r=>{if(r&&r.img)used.add(r.img)});
-    const keys=await idb('readonly',s=>s.getAllKeys());
-    if(Array.isArray(keys))for(const k of keys){if(!used.has(k))await idb('readwrite',s=>s.delete(k))}
-    let ch=false;for(const id of Object.keys(TH)){if(!used.has(id)){delete TH[id];ch=true}}
-    if(ch)saveTH();
-  }catch(e){}
-}
 // Lọc số VIN (17 ký tự, không có I O Q) từ nội dung QR; nếu không thấy thì giữ nguyên
 function cleanVin(s){s=String(s||'').trim();const m=s.toUpperCase().match(/[A-HJ-NPR-Z0-9]{17}/);return m?m[0]:s}
-function savePhoto(src,w,h){
-  const id='p'+Date.now()+Math.random().toString(36).slice(2,6);
-  // ảnh nhỏ lưu kèm dữ liệu để luôn hiện trong ô ảnh
-  try{
-    const k0=Math.min(1,120/Math.max(w,h)),t=document.createElement('canvas');
-    t.width=Math.max(1,Math.round(w*k0));t.height=Math.max(1,Math.round(h*k0));
-    t.getContext('2d').drawImage(src,0,0,t.width,t.height);
-    TH[id]=t.toDataURL('image/jpeg',0.6);t.width=t.height=0;saveTH();
-  }catch(e){}
-  const k=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');
-  c.width=Math.round(w*k);c.height=Math.round(h*k);
-  try{c.getContext('2d').drawImage(src,0,0,c.width,c.height)}catch(e){}
-  return new Promise(res=>c.toBlob(async bl=>{
-    c.width=c.height=0;
-    if(bl)await idb('readwrite',s=>s.put(bl,id));
-    res(id);
-  },'image/jpeg',0.82));
+// các bản cũ có lưu ảnh: cho phép dọn để máy nhẹ hơn
+async function oldPhotosExist(){
+  try{if(localStorage.getItem('qr_th_v1'))return true}catch(e){}
+  try{if(indexedDB.databases){const l=await indexedDB.databases();return l.some(d=>d.name==='qrphotos')}}catch(e){}
+  return false;
 }
-async function sharePhotos(list){
-  const files=[];
-  for(const r of list){if(!r.img)continue;let b=await idb('readonly',s=>s.get(r.img));if(!b&&TH[r.img]){try{b=await (await fetch(TH[r.img])).blob()}catch(e){}}
-    if(b)files.push(new File([b],'STT-'+String(r.stt||'x').replace(/[^\w-]/g,'_')+'.jpg',{type:'image/jpeg'}))}
-  if(!files.length){alert('Chưa có ảnh nào.');return}
-  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files})}catch(e){}}
-  else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});
+function purgeOldPhotos(){
+  try{localStorage.removeItem('qr_th_v1');localStorage.removeItem('qr_up_v1')}catch(e){}
+  try{indexedDB.deleteDatabase('qrphotos')}catch(e){}
 }
 let stream=null,mode=null,raf=0,last='',lastT=0,pass=0,busy=false,shotOnly=false;
 const W=document.createElement('canvas'),WX=W.getContext('2d',{willReadFrequently:true});
@@ -889,48 +817,31 @@ function cleanDecode(mod,n){
   const q=jsQR(out,S,S,{inversionAttempts:'dontInvert'});
   return q&&q.data?q.data:null;
 }
-function found(data,src,w,h){
+function found(data,viaOcr){
   if(navigator.vibrate)navigator.vibrate(80);
   if(mode==='find'){stopScan();applySearch(data);return true}
+  addScanned(data,viaOcr);
+  return false;
+}
+// thêm mã vừa quét thành một dòng mới (không lưu ảnh)
+function addScanned(code,viaOcr){
+  const hit=findRow(code);
+  if(hit){$('msg').textContent='ℹ Đã có ở STT '+hit.stt+': '+code;return hit}
+  if(nbCount()>=MAX_ROWS){$('msg').textContent='⚠ '+fullMsg();return null}
   snap('Quét mã');
-  let row;
-  if(mode==='all'){const hit=findRow(data);if(hit){row=hit;row.fail=false;row.extra=false;if(row.img){const o=row.img;row.img=null;dropPhoto(o)}}else{const pend=hasPending();row=newRow();row.qr=data;if(pend)row.extra=true}}
-  else{row=rows[mode];row.qr=data;row.fail=false;if(row.img){const o=row.img;row.img=null;dropPhoto(o)}}
-  const p=src?savePhoto(src,w,h):null;
-  render();
-  if(p)p.then(id=>{if(id){row.img=id;render();setLast(row)}});
-  if(mode==='all'){$('msg').textContent='✓ STT '+row.stt+': '+data.slice(0,60)+(row.extra?' ⚠ không có trong danh sách':'');return false}
-  stopScan();return true;
+  const row=newRow();row.qr=code;row.fail=false;row.ocr=!!viaOcr;
+  save();render();
+  $('msg').textContent='✓ STT '+row.stt+': '+code+(viaOcr?' · đọc bằng OCR, nên kiểm tra':'');
+  return row;
 }
-async function photoDecode(src,w,h){
-  busy=true;$('msg').textContent='Đang xử lý ảnh…';
-  const s=Math.min(w,h)*0.7;
-  const crops=[[0,0,w,h],[(w-s)/2,(h-s)/2,s,s]];
-  let ok=false;
-  for(const [x,y,sw,sh] of crops){for(const side of [1600,1000]){for(const m of [3,0,2,1]){
-    await new Promise(r=>setTimeout(r));
-    const t=tryDecode(src,x,y,sw,sh,side,m);
-    if(t){found(t,src,w,h);ok=true;break}
-  }if(ok)break}if(ok)break}
-  if(!ok)$('msg').textContent='Chưa đọc được. Chụp gần hơn, đủ sáng, giữ yên máy.';
-  busy=false;return ok;
-}
-let lastRow=null;
-function setLast(row){
-  if(!row||!row.img)return;
-  lastRow=row;const lt=$('lt');
-  lt.removeAttribute('src');thumbFor(row.img,lt);lt.classList.add('on');
-}
-$('lt').onclick=()=>{if(lastRow&&lastRow.img)openViewer(lastRow)};
 async function startScan(target,shot,seg){
-  mode=target;shotOnly=!!shot;last='';busy=false;$('mseg').hidden=!seg;
-  lastRow=null;$('lt').classList.remove('on');
+  mode=target;shotOnly=false;last='';busy=false;$('mseg').hidden=!seg;
   $('ov').classList.add('on');$('msg').textContent='Đang mở camera…';
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:shotOnly?3840:1920},height:{ideal:shotOnly?2160:1080}},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
     try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
     const v=$('v');v.srcObject=stream;await v.play();
-    $('msg').textContent=shotOnly?'Đưa mã vào hình rồi bấm CHỤP – ảnh tự lưu và đọc mã':(target==='find'?'Đưa mã QR vào khung để tìm, hoặc bấm nút tròn để chụp':(target==='all'?'Đưa mã QR vào khung (quét liên tục)':'Đưa mã QR vào khung'));
+    $('msg').textContent=target==='find'?'Đưa mã QR vào khung để tìm, hoặc bấm nút tròn để chụp':'Đưa mã QR vào khung để thêm, hoặc bấm nút tròn để chụp';
     tick();
   }catch(e){
     $('msg').textContent='Không mở được camera. Hãy cho phép quyền camera và mở app qua https.';
@@ -953,7 +864,7 @@ function tick(){
     const now=Date.now();
     if(t&&!(t===last&&now-lastT<2500)){
       last=t;lastT=now;
-      if(found(t,v,v.videoWidth,v.videoHeight))return;
+      if(found(t,false))return;
     }
   }
   raf=requestAnimationFrame(tick);
@@ -963,44 +874,13 @@ $('snap').onclick=async()=>{
   busy=true;v.style.opacity='.25';setTimeout(()=>v.style.opacity='1',150);
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
   c.getContext('2d').drawImage(v,0,0);
-  if(mode==='find'){
-    $('msg').textContent='Đang đọc mã…';
-    let code=null;try{code=await decodeStill(c,c.width,c.height)}catch(e){}
-    busy=false;
-    if(code){stopScan();applySearch(code)}else $('msg').textContent='Chưa đọc được mã. Chụp gần hơn, đủ sáng rồi thử lại.';
-    return;
-  }
-  $('msg').textContent='Đang lưu ảnh và đọc mã…';
-  let res=null;
-  try{res=await addFromImage(c,c.width,c.height,mode==='all'?'new':mode)}catch(e){}
-  busy=false;
-  if(!res){$('msg').textContent='Có lỗi, thử chụp lại.';return}
-  setLast(res.row);
-  if(mode!=='all'&&!res.code){stopScan();toast('✓ Đã gắn ảnh vào STT '+res.row.stt+(res.kept?' (ảnh có mã khác '+res.seen+', VIN giữ nguyên)':(res.row.qr?' (VIN giữ nguyên)':' – chưa đọc được mã, hãy nhập VIN')));return}
-  if(res.code){
-    $('msg').textContent='✓ STT '+res.row.stt+': '+res.code+(res.row.extra?' ⚠ không có trong danh sách':'')+(res.row.ocr?' · đọc bằng OCR, nên kiểm tra':'');
-    if(mode!=='all'){stopScan();toast('✓ Đã gắn ảnh vào STT '+res.row.stt+': '+res.code)}
-  }else $('msg').textContent='⚠ STT '+res.row.stt+': không đọc được mã (đã lưu ảnh). Chụp lại hoặc nhập tay sau.';
-};
-$('dump').onclick=async()=>{
-  const v=$('v');if(!v.videoWidth)return;
-  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
-  c.getContext('2d').drawImage(v,0,0);
-  c.toBlob(async b=>{const f=new File([b],'khung-hinh.jpg',{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
-  },'image/jpeg',0.92);
-};
-$('pick').onclick=()=>$('ph').click();
-$('ph').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  const keep=mode;
-  try{
-    const bmp=await createImageBitmap(f);
-    const ok=await photoDecode(bmp,bmp.width,bmp.height);
-    if(!ok&&keep!==null&&!stream)startScan(keep);
-    else if(ok&&keep==='all'&&!stream)startScan('all');
-  }catch(err){$('msg').textContent='Không đọc được ảnh này.'}
+  $('msg').textContent='Đang đọc mã…';
+  let code=null,via='qr';
+  try{code=await decodeStill(c,c.width,c.height);via=decVia}catch(e){}
+  c.width=c.height=0;busy=false;
+  if(!code){$('msg').textContent='Chưa đọc được mã. Chụp gần hơn, đủ sáng rồi thử lại.';return}
+  if(navigator.vibrate)navigator.vibrate(80);
+  if(mode==='find'){stopScan();applySearch(code)}else addScanned(code,via==='ocr');
 };
 
 let tt;
@@ -1011,50 +891,6 @@ function toast(m,ms,act){
   t.classList.add('on');clearTimeout(tt);if(ms!==0)tt=setTimeout(()=>t.classList.remove('on'),ms||4000);
 }
 function loadImg(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})}
-const urlCache={};
-async function thumbFor(id,el){
-  if(TH[id]){el.src=TH[id];return}
-  if(urlCache[id]){el.src=urlCache[id];return}
-  const b=await idb('readonly',s=>s.get(id));
-  if(b){urlCache[id]=URL.createObjectURL(b);el.src=urlCache[id];return}
-  if(sy.on){el._rid=id;if(ioThumb)ioThumb.observe(el);else fetchThumb(id,el)}
-}
-async function fullFor(id,el){
-  if(urlCache[id]){el.src=urlCache[id];return}
-  const b=await idb('readonly',s=>s.get(id));
-  if(b){urlCache[id]=URL.createObjectURL(b);el.src=urlCache[id];return}
-  if(TH[id])el.src=TH[id];
-  if(sy.on){
-    const d=await remotePhoto('ph',id);
-    if(typeof d==='string'){
-      el.src=d;
-      try{const bl=await (await fetch(d)).blob();await idb('readwrite',s=>s.put(bl,id));urlCache[id]=URL.createObjectURL(bl)}catch(e){}
-    }
-  }
-}
-let vrow=null;
-function openViewer(r){
-  vrow=r;$('vcap').textContent='STT '+r.stt+' · '+(r.qr||'Không quét được')+(r.ocr?' · đọc bằng OCR, hãy đối chiếu':'');$('vok').style.display=r.ocr?'':'none';
-  $('vi').removeAttribute('src');fullFor(r.img,$('vi'));$('vw').classList.add('on');
-}
-$('vc').onclick=()=>$('vw').classList.remove('on');
-$('vs').onclick=()=>vrow&&sharePhotos([vrow]);
-let pkIdx=null;
-function openPicker(i){pkIdx=i;const r=rows[i];if(!r)return;$('pkt').textContent='Ảnh cho STT '+r.stt+(r.qr?' · '+r.qr:'');$('pk').classList.add('on')}
-$('pkx').onclick=()=>$('pk').classList.remove('on');
-$('pk').onclick=e=>{if(e.target===$('pk'))$('pk').classList.remove('on')};
-$('pkc').onclick=()=>{$('pk').classList.remove('on');$('vw').classList.remove('on');startScan(pkIdx,true)};
-$('pkl').onclick=()=>{$('pk').classList.remove('on');$('rimp').click()};
-$('rimp').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f||pkIdx===null||!rows[pkIdx])return;
-  toast('Đang xử lý ảnh…',0);
-  try{const im=await loadImg(f);const r=await addFromImage(im,im.naturalWidth,im.naturalHeight,pkIdx);URL.revokeObjectURL(im.src);
-    if(r)toast('✓ Đã gắn ảnh vào STT '+r.row.stt+(r.code?': '+r.code:(r.kept?' (ảnh có mã khác '+r.seen+', VIN giữ nguyên)':(r.row.qr?' (VIN giữ nguyên)':' – chưa đọc được mã, hãy nhập VIN'))))}
-  catch(err){toast('Không đọc được ảnh này.')}
-};
-$('vch').onclick=()=>{const i=rows.indexOf(vrow);if(i>=0)openPicker(i)};
-$('vok').onclick=()=>{if(vrow){snap('Xác nhận OCR');vrow.ocr=false;save();restyle()}$('vw').classList.remove('on')};
-$('vdel').onclick=()=>{if(!vrow||!vrow.img)return;if(!confirm('Xóa ảnh của STT '+vrow.stt+'?'))return;snap('Xóa ảnh');dropPhoto(vrow.img);vrow.img=null;save();$('vw').classList.remove('on');render()};
 function tileList(w,h,T){
   const pos=(n)=>{if(n<=T)return[0];const st=Math.round(T*0.6),a=[];for(let p=0;p<n-T;p+=st)a.push(p);a.push(n-T);return a};
   const t=[];for(const y of pos(h))for(const x of pos(w))t.push([x,y]);
@@ -1145,56 +981,37 @@ async function decodeStill(src,w,h){
   return null;
 }
 const normV=s=>String(s||'').toUpperCase().replace(/\s+/g,'');
-const hasPending=()=>rows.some(r=>r.qr&&!r.img);
 function findRow(code){
   const c=normV(code);if(!c)return null;
-  const m=rows.filter(r=>r.qr&&normV(r.qr)===c);
-  return m.find(r=>!r.img)||m[0]||null;
-}
-async function addFromImage(src,w,h,target){
-  if(!batchSnap)snap('Gắn ảnh');
-  const imgP=savePhoto(src,w,h);
-  const code=await decodeStill(src,w,h);
-  const via=decVia;
-  const id=await imgP;
-  let row,matched=false,kept=false;
-  if(target==='new'){
-    // tìm dòng đã nhập sẵn có đúng số VIN này để gắn ảnh vào
-    const hit=code?findRow(code):null;
-    if(hit){row=hit;matched=true;if(row.img&&row.img!==id)dropPhoto(row.img);row.img=id;row.fail=false;row.extra=false}
-    else{const pend=hasPending();row=newRow();row.img=id;if(code&&pend)row.extra=true}
-  }else{
-    row=rows[target];if(!row)return null;
-    if(row.img&&row.img!==id)dropPhoto(row.img);
-    row.img=id;
-    // dòng đã có VIN mà ảnh đọc ra mã khác: hỏi trước khi đổi
-    if(code&&row.qr&&normV(code)!==normV(row.qr)){
-      if(!confirm('Mã đọc từ ảnh: '+code+'\nKhác VIN đang có: '+row.qr+'\n\nĐổi VIN của dòng này thành '+code+'?'))kept=true;
-    }
-  }
-  const cd=kept?null:code;
-  if(cd){if(!matched)row.qr=cd;row.fail=false;row.ocr=(via==='ocr')}else if(!row.qr)row.fail=true;
-  render();
-  if(navigator.vibrate)navigator.vibrate(cd?80:[80,60,80]);
-  return {row,code:cd,matched,kept,seen:code};
+  return rows.find(r=>r.qr&&normV(r.qr)===c)||null;
 }
 $('impBtn').onclick=()=>$('imp').click();
 $('imp').onchange=async e=>{
   const fs=[...e.target.files].sort((a,b)=>a.lastModified-b.lastModified);e.target.value='';
-  if(!fs.length)return;let mt=0,ex=0,bad=0,oc=0;snap('Nhập '+fs.length+' ảnh');batchSnap=true;
+  if(!fs.length)return;
+  let added=0,had=0,bad=0,full=0,oc=0;
+  snap('Đọc VIN từ '+fs.length+' ảnh');
   for(let k=0;k<fs.length;k++){
-    toast('Đang xử lý ảnh '+(k+1)+'/'+fs.length+'…',0);
-    try{const im=await loadImg(fs[k]);const r=await addFromImage(im,im.naturalWidth,im.naturalHeight,'new');if(r){if(r.matched)mt++;else if(r.code)ex++;else bad++;if(r.row&&r.row.ocr)oc++}URL.revokeObjectURL(im.src)}catch(err){bad++}
+    toast('Đang đọc ảnh '+(k+1)+'/'+fs.length+'…',0);
+    try{
+      const im=await loadImg(fs[k]);
+      const code=await decodeStill(im,im.naturalWidth,im.naturalHeight),via=decVia;
+      URL.revokeObjectURL(im.src);
+      if(!code){bad++;continue}
+      if(findRow(code)){had++;continue}
+      if(nbCount()>=MAX_ROWS){full++;continue}
+      const row=newRow();row.qr=code;row.fail=false;row.ocr=(via==='ocr');added++;if(row.ocr)oc++;
+    }catch(err){bad++}
   }
-  batchSnap=false;
-  toast('Xong '+fs.length+' ảnh: khớp VIN '+mt+' · không có trong danh sách '+ex+' (nền cam) · không đọc được '+bad+' (viền đỏ, nhập tay)'+(oc?' · '+oc+' ảnh đọc bằng OCR (viền nét đứt, nên kiểm tra)':'')+'.',9000,true);
+  save();render();
+  toast('Xong '+fs.length+' ảnh: thêm '+added+' · đã có '+had+' · không đọc được '+bad+(full?' · '+full+' ảnh bị bỏ vì sheet đã đủ '+MAX_ROWS+' dòng':'')+(oc?' · '+oc+' mã đọc bằng OCR (viền nét đứt, nên kiểm tra)':'')+'.',9000,true);
 };
 function syncSeg(){$('mAdd').classList.toggle('on',scanMode==='add');$('mFind').classList.toggle('on',scanMode==='find')}
 function setScanMode(m){
   scanMode=m;try{localStorage.setItem('qr_scanmode',m)}catch(e){}
-  mode=(m==='find')?'find':'all';shotOnly=(m!=='find');last='';
+  mode=(m==='find')?'find':'all';shotOnly=false;last='';
   syncSeg();
-  $('msg').textContent=m==='find'?'Đưa mã QR vào khung để tìm, hoặc bấm nút tròn để chụp':'Đưa mã vào hình rồi bấm CHỤP – ảnh tự lưu và đọc mã';
+  $('msg').textContent=m==='find'?'Đưa mã QR vào khung để tìm, hoặc bấm nút tròn để chụp':'Đưa mã QR vào khung để thêm, hoặc bấm nút tròn để chụp';
   refreshInfo();
 }
 $('mAdd').onclick=()=>setScanMode('add');
@@ -1202,29 +1019,28 @@ $('mFind').onclick=()=>setScanMode('find');
 // điền mã vừa quét vào ô tìm và lọc danh sách
 function applySearch(code){
   const q=$('q');q.value=code;q.style.height='auto';q.style.height=Math.min(q.scrollHeight,112)+'px';
-  query=code;$('qx').hidden=false;render();
-  const n=visibleIdx(dupInfo()).length;
-  if(n){toast('Tìm thấy '+n+' dòng cho '+code)}
-  else{
-    let where='';
-    for(let k=0;k<3;k++){if(k===sheet)continue;try{const a=JSON.parse(localStorage.getItem(KEYS[k])||'[]');if(a.some(r=>r&&kq(r)===String(code).toUpperCase()))where=names[k]}catch(e){}}
-    toast('Không thấy '+code+' trong '+names[sheet]+(where?'. Mã này có ở '+where+'.':'.'),6000);
+  query=code;$('qx').hidden=false;
+  const c=String(code).toUpperCase();
+  const cnt=k=>(k===sheet?rows:readSheet(k)).filter(r=>r&&hitTok(r,c)).length;
+  if(!cnt(sheet)){
+    for(let k=0;k<3;k++){if(k!==sheet&&cnt(k)){switchSheet(k);toast('Mã có ở '+names[k]+'. Đã chuyển sang sheet đó.',5000);return}}
   }
+  render();
+  const n=visibleIdx(dupInfo()).length;
+  if(n)toast('Tìm thấy '+n+' dòng cho '+code);else toast('Không thấy '+code+' ở cả 3 sheet.',6000);
 }
-$('camBtn').onclick=()=>{syncSeg();startScan(scanMode==='find'?'find':'all',scanMode!=='find',true)};
+$('camBtn').onclick=()=>{syncSeg();startScan(scanMode==='find'?'find':'all',false,true)};
 $('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
-$('scanAll').onclick=()=>startScan('all');
 $('close').onclick=stopScan;
 
 function clearFilters(){query='';const q=$('q');q.value='';q.style.height='';$('qx').hidden=true;onlyDup=false;onlyNoImg=false;colorFilter.clear()}
 function switchSheet(k){
   if(k===sheet)return;
   save();sheet=k;try{localStorage.setItem('qr_sheet',String(k))}catch(e){}
-  selMode=false;selSet.clear();loadRows();clearFilters();render();window.scrollTo(0,0);
+  selMode=false;selSet.clear();loadRows();render();window.scrollTo(0,0);
 }
-$('add').onclick=()=>{snap('Thêm dòng');clearFilters();rows.push({stt:nextStt(),qr:''});focusIdx=rows.length-1;render()};
+$('add').onclick=()=>{if(nbCount()>=MAX_ROWS){toast(fullMsg());return}snap('Thêm dòng');clearFilters();const nr=newRow();focusIdx=rows.indexOf(nr);render()};
 $('clr').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu và ảnh của '+names[sheet]+'?')){snap('Xóa hết '+names[sheet]);rows=[];save();render();toast('Đã xóa hết '+names[sheet]+'.',7000,true)}};
-$('saveAll').onclick=()=>sharePhotos(rows);
 function csvOf(list){
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const hm=list.some(r=>r.mark),mn=r=>{const m=MARKN.find(x=>x[0]===r.mark);return m?m[1]:''};
@@ -1254,7 +1070,6 @@ $('q').oninput=e=>{
 };
 $('qx').onclick=()=>{clearFilters();onlyDup=onlyDup;render()};
 $('dupT').onclick=()=>{onlyDup=!onlyDup;render()};
-$('noI').onclick=()=>{onlyNoImg=!onlyNoImg;render()};
 // ===== chọn dòng, tô màu, thao tác hàng loạt =====
 function paintRow(r){const d=elOf.get(r);if(d)styleRow(d,r,curDi||dupInfo())}
 function setSel(r,on){if(on)selSet.add(r);else selSet.delete(r);paintRow(r)}
@@ -1284,11 +1099,13 @@ async function copyText(t,msg){
   toast(msg||'Đã sao chép.');
 }
 function rowMenu(r){
-  openSheet('STT '+r.stt+(r.qr?' · '+r.qr:''),[
+  const items=[
     ['🗑 Xóa dòng',()=>deleteRows([r]),true],
     ['☑ Chọn dòng',()=>enterSel(r)],
     ['📋 Sao chép VIN',()=>{if(!r.qr){toast('Dòng này chưa có VIN.');return}copyText(r.qr,'Đã sao chép '+r.qr)}]
-  ]);
+  ];
+  if(r.ocr)items.push(['✓ Xác nhận VIN đúng (bỏ viền cam)',()=>{snap('Xác nhận OCR');r.ocr=false;save();restyle()}]);
+  openSheet('STT '+r.stt+(r.qr?' · '+r.qr:''),items);
 }
 function deleteRows(list){
   if(!list.length){toast(selMode?'Chưa chọn dòng nào.':'Không có dòng nào để xóa.');return}
@@ -1299,22 +1116,13 @@ function deleteRows(list){
   list.forEach(r=>selSet.delete(r));
   rows=rows.filter(r=>!set.has(r));save();render();toast('Đã xóa '+list.length+' dòng.',7000,true);
 }
-async function clonePhoto(id){
-  const nid='p'+Date.now()+Math.random().toString(36).slice(2,6);
-  if(TH[id]){TH[nid]=TH[id];saveTH()}
-  const b=await idb('readonly',s=>s.get(id));if(b)await idb('readwrite',s=>s.put(b,nid));
-  return nid;
-}
 async function moveRows(list,k,keep){
+  {let d0=[];try{d0=JSON.parse(localStorage.getItem(KEYS[k])||'[]')}catch(e){}const used=Array.isArray(d0)?d0.filter(r=>r&&!isBlank(r)).length:0;if(used+list.length>MAX_ROWS){toast(names[k]+' chỉ còn '+Math.max(0,MAX_ROWS-used)+' chỗ trống (tối đa '+MAX_ROWS+' dòng mỗi sheet).',6000);return}}
   snap((keep?'Chép ':'Chuyển ')+list.length+' dòng sang '+names[k]);
   let dest=[];try{dest=JSON.parse(localStorage.getItem(KEYS[k])||'[]')}catch(e){dest=[]}
   if(!Array.isArray(dest))dest=[];
   while(dest.length&&isBlank(dest[dest.length-1]))dest.pop();
-  for(const r of list){
-    const c=JSON.parse(JSON.stringify(r));
-    if(keep&&r.img)c.img=await clonePhoto(r.img);
-    dest.push(c);
-  }
+  for(const r of list){const c=JSON.parse(JSON.stringify(r));delete c.img;dest.push(c)}
   try{localStorage.setItem(KEYS[k],JSON.stringify(dest))}catch(e){toast('Không đủ chỗ lưu sang '+names[k]+'.');return}
   scheduleSync(true);
   if(!keep){const set=new Set(list);rows=rows.filter(r=>!set.has(r));list.forEach(r=>selSet.delete(r));save();render()}
@@ -1328,10 +1136,7 @@ function bulk(kind){
     ['Chỉ mã VIN',()=>copyText(list.map(r=>r.qr||'').join('\n'),'Đã sao chép '+n+' mã VIN.')],
     ['STT + VIN (dán được vào Excel)',()=>copyText(list.map(r=>r.stt+'\t'+(r.qr||'')).join('\n'),'Đã sao chép '+n+' dòng.')]
   ]);
-  else if(kind==='save')openSheet('Lưu '+n+' dòng',[
-    ['📄 Lưu file CSV',()=>downloadCsv(list,'chon')],
-    ['🖼 Lưu ảnh vào Thư viện',()=>sharePhotos(list)]
-  ]);
+  else if(kind==='save')downloadCsv(list,'chon');
   else if(kind==='move'){
     const items=[];
     names.forEach((nm,k)=>{if(k!==sheet){items.push(['➡️ Di chuyển tới '+nm,()=>moveRows(list,k,false)]);items.push(['⧉ Chép sang '+nm+' (giữ lại ở đây)',()=>moveRows(list,k,true)])}});
@@ -1379,6 +1184,9 @@ function parsePaste(text){
   return out;
 }
 function addParsed(list,useStt,atIdx){
+  const room=MAX_ROWS-nbCount();
+  if(room<=0){toast(fullMsg());return 0}
+  let cut=0;if(list.length>room){cut=list.length-room;list=list.slice(0,room)}
   snap('Dán '+list.length+' dòng');
   let auto=parseFloat(nextStt());if(isNaN(auto))auto=1;
   const news=list.map(p=>({stt:(useStt&&p.stt)?p.stt:String(auto++),qr:cleanVin(p.vin)}));
@@ -1391,12 +1199,14 @@ function addParsed(list,useStt,atIdx){
     rows.splice(atIdx+1,0,...news);
   }
   clearFilters();save();render();
+  if(cut)toast('Chỉ thêm được '+list.length+' dòng, bỏ '+cut+' dòng vì mỗi sheet tối đa '+MAX_ROWS+' dòng.',8000);
+  return list.length;
 }
 function pdInfo(){
   const list=parsePaste($('pdt').value);
   const have=new Set(rows.map(kq).filter(Boolean));
   const dup=list.filter(p=>have.has(p.vin)).length;
-  $('pdi').textContent=list.length?('Tìm thấy '+list.length+' dòng'+(dup?' · '+dup+' mã đã có trong sheet':'')):'Chưa có dữ liệu để thêm.';
+  $('pdi').textContent=list.length?('Tìm thấy '+list.length+' dòng'+(dup?' · '+dup+' mã đã có trong sheet':'')+(list.length>MAX_ROWS-nbCount()?' · sheet chỉ còn '+Math.max(0,MAX_ROWS-nbCount())+' chỗ, phần thừa sẽ bị bỏ':'')):'Chưa có dữ liệu để thêm.';
   return list;
 }
 $('pasteBtn').onclick=()=>{$('pdt').value='';pdInfo();$('pd').classList.add('on')};
@@ -1410,8 +1220,8 @@ $('pdo').onclick=()=>{
   const list=pdInfo();
   if(!list.length){toast('Chưa có dữ liệu để thêm.');return}
   $('pd').classList.remove('on');
-  addParsed(list,$('pds').checked,null);
-  toast('Đã thêm '+list.length+' dòng vào '+names[sheet]+'.',7000,true);
+  const n=addParsed(list,$('pds').checked,null);
+  if(n&&n===list.length)toast('Đã thêm '+n+' dòng vào '+names[sheet]+'.',7000,true);
 };
 
 // ===== chạm ○ để chọn dòng; giữ và kéo ○ để chọn nhiều dòng liên tiếp =====
@@ -1477,9 +1287,20 @@ if(window.visualViewport){
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('dock').offsetHeight;if(h>0)document.documentElement.style.setProperty('--dh',h+'px')}).observe($('dock'));
 document.addEventListener('focusin',e=>{if(kbOn&&e.target.matches&&e.target.matches('.qin,input.stt'))document.body.classList.add('editing')});
 document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('.qin,input.stt')))document.body.classList.remove('editing')},150)});
-setTimeout(sweepPhotos,5000);
 render();
 syHash();if(sy.on)syConnect();syUI();
+// dọn ảnh của các bản cũ (chỉ hỏi một lần)
+$('purge').onclick=()=>{purgeOldPhotos();$('purge').hidden=true;toast('Đã xóa ảnh cũ trên máy.')};
+oldPhotosExist().then(yes=>{
+  if(!yes)return;
+  $('purge').hidden=false;
+  let asked=false;try{asked=localStorage.getItem('qr_img_ask')==='1'}catch(e){}
+  if(asked)return;
+  setTimeout(()=>openSheet('Bản này không còn lưu ảnh. Xóa các ảnh cũ trên máy để máy nhẹ hơn?',[
+    ['🧹 Xóa ảnh cũ',()=>{purgeOldPhotos();$('purge').hidden=true;toast('Đã xóa ảnh cũ trên máy.')}],
+    ['Để lại (có thể xóa sau trong menu ⋯)',()=>{try{localStorage.setItem('qr_img_ask','1')}catch(e){}}]
+  ]),1200);
+});
 </script>
 </body>
 </html>
